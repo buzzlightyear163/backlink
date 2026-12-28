@@ -1,0 +1,1 @@
+{"name":"backlink","private":true,"version":"1.0.0","scripts":{"js":"esbuild src/main.js --bundle --minify --format=iife --outfile=public/app.js"},"devDependencies":{"esbuild":"*","three":"0.170.0"}}
