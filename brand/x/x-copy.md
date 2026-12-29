@@ -1,7 +1,7 @@
 # BACKLINK ($XBACK): X-kit
 
 Visningsnamn: BACKLINK
-Handle: @usexback (förslag)
+Handle: @Usexback
 Domän: xback.fun
 Plats: Both ends of the link
 Banner: brand/banner.png, profilbild: brand/pfp.png, launch-bild: brand/launch.png

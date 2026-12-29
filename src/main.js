@@ -1,6 +1,6 @@
 import * as T from 'three';
 import{avatar,pfpUrl}from'./pfp.js';import{coinLogo,metalOf}from'./coin.js';
-const CONFIG={ticker:'XBACK',ca:'',x:''}; // fill in ca and x at launch
+const CONFIG={ticker:'XBACK',ca:'',x:'Usexback'}; // fill in ca and x at launch
 const $=i=>document.getElementById(i),short=a=>a.slice(0,4)+'…'+a.slice(-4),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const M='9yLrHRJj3UTztorG2FEPHsTQWH75erXkPAJZrrWLpump',Y='3VoWcdBsK8iymPXQ8W9ooTVaPbdKUBqcvtbtYMnapump';
 // swarm coins #108 to #62, as listed on swarming.fun on 28 Dec 2026
