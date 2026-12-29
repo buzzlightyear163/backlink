@@ -127,7 +127,7 @@ async function check(ca) {
 
   fam.sort((a, b) => (Date.parse(a.at) || 9e15) - (Date.parse(b.at) || 9e15));
   const total = fam.length, keep = fam.filter(c => c.a === ca || c.back), rest = fam.filter(c => !keep.includes(c)).slice(0, Math.max(0, 47 - keep.length));
-  const coins = fam.filter(c => keep.includes(c) || rest.includes(c)).map(c => ({ a: c.a, name: c.name, symbol: c.symbol, at: c.at, n: fam.indexOf(c) + 1, x: c.x && c.x.t, key: c.x ? c.x.key : c.host || '', host: c.host, back: c.back, why: c.why, post: !!(c.x && c.x.post) }));
+  const coins = fam.filter(c => keep.includes(c) || rest.includes(c)).map(c => ({ a: c.a, pic: c.icon ? fam.find(o => o.icon === c.icon).a : c.a, name: c.name, symbol: c.symbol, at: c.at, n: fam.indexOf(c) + 1, x: c.x && c.x.t, key: c.x ? c.x.key : c.host || '', host: c.host, back: c.back, why: c.why, post: !!(c.x && c.x.post) }));
   return { ca, verdict, total, coins, others, rivals, site: me.host ? { host: me.host, ok: site.ok, linksX } : null, xChecked: !!bioText, checkedAt: new Date().toISOString() };
 }
 
