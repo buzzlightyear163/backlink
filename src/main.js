@@ -27,7 +27,7 @@ function liveText(c){const r=S.res,me=c.a===r.ca,h=c.c.host,X=c.c.x,W=r.site&&r.
   default:t='No link back found';p=`${W} was read, but this address was not on it.`;w='Address not found'}
  else if(c.c.back){k='yes';t='This coin gets a link back';p=`${h||'The project'} publishes this exact address.`;w='Same address'}
  else{const why=c.c.why.map(w=>({x:'X account',site:'website',picture:'picture'})[w]);t='Unconfirmed';p=`Shares the same ${why.join(' and ')||'name'} as ${short(r.ca)}. Check it to read its own links.`;w=h||'None given'}
- return[k,t,p,w,when(c.c.at)]}
+ return[k,t,p,w,(c.c.approx?'Pool opened ':'')+when(c.c.at)]}
 function dock(){const c=S.coins.find(c=>c.a===sel),[k,t,p,w,l]=S.res?liveText(c):exampleText(c),X=S.res?(c.c.x||'None given'):S.ids[c.id].t;
  $('dock').innerHTML=`<div class="swap who"><img src="${pfpUrl(c.pic,192)}" alt="" class="${c.main?'on':''}"><div><h2 class="${k}">${t}</h2><p>${esc(p)}</p>${S.res&&sel!==S.res.ca?`<button type="button" class="lnk" data-check="${c.a}">Check this coin</button>`:''}</div></div><dl class="swap">${cell('Address',(c.c?c.c.symbol+' ':'')+short(c.a))+cell('Project website',w)+cell('Launched',l)+cell('X account',X[0]==='@'&&!(S.res&&S.res.xChecked)?X+', bio not checked':X)}</dl>`;
  for(const b of $('list').children)b.setAttribute('aria-pressed',b.dataset.a===sel)}
@@ -131,7 +131,7 @@ let run=0;
 async function check(ca){ca=ca.trim();if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)){msg(ca?'That is not a full Solana address.':'Paste a contract address first.');return}
  const id=++run,b=$('go');$('ca').value=ca;b.disabled=true;b.textContent='Checking';api.busy(1);msg(`Reading the links for ${short(ca)} and the project’s website.`);
  try{const q=await fetch('/api/check?ca='+ca),r=await q.json().catch(()=>({error:'The check did not answer. Try again.'}));if(id!==run)return;if(!q.ok)throw new Error(r.error||'The check failed. Try again.');
-  url(ca);show(toSet(r),ca);msg(`Profile pictures are made up. Checked ${new Date(r.checkedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`,['Copy link to this result',async e=>{try{await navigator.clipboard.writeText(location.href);e.textContent='Link copied'}catch{e.textContent=location.href}}]);
+  url(ca);show(toSet(r),ca);msg(`${r.partial?'A data source was busy, so some coins may be missing. ':''}Profile pictures are made up. Checked ${new Date(r.checkedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`,['Copy link to this result',async e=>{try{await navigator.clipboard.writeText(location.href);e.textContent='Link copied'}catch{e.textContent=location.href}}]);
   if(innerWidth<=900)$('dock').scrollIntoView({block:'end',behavior:still?'auto':'smooth'})}
  catch(e){if(id===run)msg(e instanceof TypeError?'No connection. Try again.':e.message)}
  finally{if(id===run){api.busy(0);b.disabled=false;b.textContent='Check'}}}

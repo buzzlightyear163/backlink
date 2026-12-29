@@ -1,7 +1,9 @@
 // GET /api/check?ca=<mint>  Finds coins that share an X account, website or picture,
 // and checks whether the project's own website (and X bio, if X_BEARER is set) names the address back.
 const http = require('http'), https = require('https'), dns = require('dns'), net = require('net'), zlib = require('zlib');
-const JUP = 'https://lite-api.jup.ag/tokens/v2/search?query=';
+const KEY = process.env.JUP_KEY; // a free key from portal.jup.ag raises the limit
+const JUP = `https://${KEY ? 'api' : 'lite-api'}.jup.ag/tokens/v2/search?query=`, DEX = 'https://api.dexscreener.com/';
+const wait = ms => new Promise(r => setTimeout(r, ms));
 const CA = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 // links that are never a project's own site
 const SHARED = /(^|\.)(x\.com|twitter\.com|t\.co|t\.me|telegram\.(me|org)|pump\.fun|discord\.(gg|com)|youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|reddit\.com|github\.com|gist\.github\.com|medium\.com|wikipedia\.org|google\.com|linktr\.ee|truthsocial\.com|twitch\.tv|kick\.com|dexscreener\.com|solscan\.io|axiom\.trade|jup\.ag|raydium\.io|coingecko\.com|coinmarketcap\.com|bit\.ly|tinyurl\.com|ipfs\.io|imgur\.com|threads\.(net|com))$/i;
@@ -12,7 +14,28 @@ async function json(url, headers) {
   if (!r.ok) throw Object.assign(new Error('upstream ' + r.status), { status: r.status });
   return r.json();
 }
-const jup = q => json(JUP + encodeURIComponent(q)).then(a => Array.isArray(a) ? a : []);
+// answers are kept for a few minutes, and a busy source gets two more tries
+const memo = new Map();
+function cached(key, ttl, fn) {
+  const m = memo.get(key); if (m && m.t > Date.now()) return m.p;
+  const p = fn(); if (memo.size > 800) memo.clear(); memo.set(key, { t: Date.now() + ttl, p });
+  p.catch(() => memo.delete(key)); return p;
+}
+async function again(fn, tries) { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (e.status !== 429 || i >= tries) throw e; await wait(900 + i * 900 + Math.random() * 400); } }
+const jup = (q, tries = 2) => cached('j' + q, 3e5, () => again(() => json(JUP + encodeURIComponent(q), KEY ? { 'x-api-key': KEY } : {}), tries).then(a => Array.isArray(a) ? a : []));
+// second source: DEX Screener pairs folded into one entry per coin
+function fold(pairs) {
+  const out = new Map();
+  for (const p of pairs || []) {
+    if (p.chainId !== 'solana' || !p.baseToken) continue; const i = p.info || {}, id = p.baseToken.address, was = out.get(id);
+    const t = was || { id, name: p.baseToken.name, symbol: p.baseToken.symbol, icon: '', approx: true, ms: Infinity };
+    t.icon = t.icon || (i.imageUrl || '').split('?')[0]; t.twitter = t.twitter || (i.socials || []).find(s => s.type === 'twitter')?.url; t.website = t.website || (i.websites || [])[0]?.url;
+    t.ms = Math.min(t.ms, p.pairCreatedAt || Infinity); t.createdAt = isFinite(t.ms) ? new Date(t.ms).toISOString() : null; out.set(id, t);
+  }
+  return [...out.values()];
+}
+const dexTokens = list => cached('t' + list, 12e4, () => again(() => json(DEX + 'tokens/v1/solana/' + list), 1).then(fold));
+const dexSearch = q => cached('s' + q, 3e5, () => again(() => json(DEX + 'latest/dex/search?q=' + encodeURIComponent(q)), 1).then(d => fold(d.pairs)));
 
 /* ---- fetching a stranger's website: public addresses only, small and slow-proof ---- */
 const blocked = new net.BlockList();
@@ -87,7 +110,7 @@ function handleOf(s) {
 }
 function hostOf(s) { const u = s && safeUrl(/^https?:/i.test(s) ? s : 'https://' + s); return u && !SHARED.test(u.hostname) ? u.hostname.toLowerCase().replace(/^www\./, '') : null; }
 const full = s => /^https?:/i.test(s) ? s : 'https://' + s;
-const tidy = t => { const x = handleOf(t.twitter) || handleOf(t.website), h = hostOf(t.website); return { a: t.id, name: String(t.name || '').slice(0, 60), symbol: String(t.symbol || '').slice(0, 20), icon: t.icon || '', x, host: h, link: h ? full(t.website) : null, dev: t.dev || null, at: t.createdAt || (t.firstPool && t.firstPool.createdAt) || null, mcap: t.mcap || null, holders: t.holderCount || null }; };
+const tidy = t => { const x = handleOf(t.twitter) || handleOf(t.website), h = hostOf(t.website); return { a: t.id, name: String(t.name || '').slice(0, 60), symbol: String(t.symbol || '').slice(0, 20), icon: t.icon || '', x, host: h, link: h ? full(t.website) : null, approx: !!t.approx, at: t.createdAt || (t.firstPool && t.firstPool.createdAt) || null, mcap: t.mcap || null, holders: t.holderCount || null }; };
 
 async function bio(h) {
   if (!process.env.X_BEARER || !h) return null;
@@ -95,15 +118,16 @@ async function bio(h) {
 }
 
 async function check(ca) {
-  let t = (await jup(ca)).find(t => t.id === ca); if (!t) return null;
-  if (!t.twitter && !t.website) try { // Jupiter had no links: see if DEX Screener does
-    const d = (await json('https://api.dexscreener.com/tokens/v1/solana/' + ca))[0];
-    if (d && d.info) t = { ...t, twitter: (d.info.socials || []).find(s => s.type === 'twitter')?.url, website: (d.info.websites || [])[0]?.url };
-  } catch { }
+  const [a, b] = await Promise.allSettled([jup(ca), dexTokens(ca)]);
+  const one = a.status === 'fulfilled' && a.value.find(t => t.id === ca), two = b.status === 'fulfilled' && b.value.find(t => t.id === ca);
+  let t = one || two; if (!t) { if (a.status === 'rejected') throw a.reason; return null; }
+  if (one && two) t = { ...one, twitter: one.twitter || two.twitter, website: one.website || two.website };
   const me = tidy(t);
   const qs = [...new Set([me.symbol, me.name, me.x && me.x.h, me.host && me.host.split('.')[0]].filter(q => q && q.length > 1).map(q => q.toLowerCase()))].slice(0, 4);
-  const found = await Promise.allSettled(qs.map(jup)), pool = new Map([[ca, me]]);
-  for (const f of found) if (f.status === 'fulfilled') for (const x of f.value) if (!pool.has(x.id)) pool.set(x.id, tidy(x));
+  const pool = new Map([[ca, me]]);
+  const [main, extra] = await Promise.all([Promise.allSettled(qs.map((q, i) => wait(i * 250).then(() => jup(q)))), Promise.allSettled(qs.slice(0, 3).map(dexSearch))]);
+  for (const f of [...main, ...extra]) if (f.status === 'fulfilled') for (const x of f.value) if (!pool.has(x.id)) pool.set(x.id, tidy(x));
+  const partial = main.some(f => f.status === 'rejected') || !one;
   const fam = [...pool.values()].filter(c => c.a === ca || (c.x && me.x && c.x.key === me.x.key) || (c.host && c.host === me.host) || (c.icon && c.icon === me.icon));
   fam.forEach(c => { c.why = [c.x && me.x && c.x.key === me.x.key && 'x', c.host && c.host === me.host && 'site', c.icon && c.icon === me.icon && 'picture'].filter(Boolean); });
 
@@ -117,7 +141,7 @@ async function check(ca) {
   if (site && site.ok && !me.back) {
     const list = named(site.text).filter(a => a !== ca);
     if (list.length && list.length <= 3) {
-      const seen = await jup(list.join(',')).catch(() => []);
+      let seen = await dexTokens(list.join(',')).catch(() => []); if (!seen.length) seen = await jup(list.join(',')).catch(() => []);
       for (const a of list) { const k = seen.find(s => s.id === a); if (!k) continue; let c = fam.find(c => c.a === a); if (!c) { c = { ...tidy(k), why: [] }; c.x = me.x; c.host = me.host; fam.push(c); } c.back = true; others.push(a); }
     }
   }
@@ -127,8 +151,8 @@ async function check(ca) {
 
   fam.sort((a, b) => (Date.parse(a.at) || 9e15) - (Date.parse(b.at) || 9e15));
   const total = fam.length, keep = fam.filter(c => c.a === ca || c.back), rest = fam.filter(c => !keep.includes(c)).slice(0, Math.max(0, 47 - keep.length));
-  const coins = fam.filter(c => keep.includes(c) || rest.includes(c)).map(c => ({ a: c.a, pic: c.icon ? fam.find(o => o.icon === c.icon).a : c.a, name: c.name, symbol: c.symbol, at: c.at, n: fam.indexOf(c) + 1, x: c.x && c.x.t, key: c.x ? c.x.key : c.host || '', host: c.host, back: c.back, why: c.why, post: !!(c.x && c.x.post) }));
-  return { ca, verdict, total, coins, others, rivals, site: me.host ? { host: me.host, ok: site.ok, linksX } : null, xChecked: !!bioText, checkedAt: new Date().toISOString() };
+  const coins = fam.filter(c => keep.includes(c) || rest.includes(c)).map(c => ({ a: c.a, pic: c.icon ? fam.find(o => o.icon === c.icon).a : c.a, name: c.name, symbol: c.symbol, at: c.at, approx: c.approx, n: fam.indexOf(c) + 1, x: c.x && c.x.t, key: c.x ? c.x.key : c.host || '', host: c.host, back: c.back, why: c.why, post: !!(c.x && c.x.post) }));
+  return { ca, verdict, partial, total, coins, others, rivals, site: me.host ? { host: me.host, ok: site.ok, linksX } : null, xChecked: !!bioText, checkedAt: new Date().toISOString() };
 }
 
 const hits = new Map();
@@ -143,11 +167,11 @@ module.exports = async (req, res) => {
   try {
     const r = await check(ca);
     if (!r) return res.status(404).json({ error: 'No Solana coin found at that address. Brand new coins can take a minute to show up.' });
-    res.setHeader('cache-control', 'public, s-maxage=45, stale-while-revalidate=120');
+    res.setHeader('cache-control', r.partial ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=300');
     res.status(200).json(r);
   } catch (e) {
     console.error('check failed', ca, e.message);
-    res.status(502).json({ error: e.status === 429 ? 'The coin data source is busy. Try again in a minute.' : 'The coin data source did not answer. Try again.' });
+    res.status(502).json({ error: (e.status || 0) === 429 ? 'The coin data source is busy. Try again in a minute.' : 'The coin data source did not answer. Try again.' });
   }
 };
 module.exports._t = { handleOf, hostOf, named, has, safeUrl, isPublic, check };
