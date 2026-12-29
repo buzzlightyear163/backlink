@@ -1,3 +1,4 @@
+import{coinLogo}from'./coin.js';
 // Made-up profile pictures, drawn in code. The same seed always gives the same face.
 const BG=[['#ffd34d','#ff9d2e'],['#8fd6ff','#3f8cff'],['#ff9ecb','#ff5a8a'],['#a5f0c5','#29c08a'],['#c9b6ff','#7d5cff'],['#ffb199','#ff6a4d'],['#d8f36a','#8fce1f'],['#aeb8cc','#5d6a86'],['#6fe6e0','#12a5b5'],['#ffe9c7','#f3b96b'],['#3b4468','#141a33'],['#ff7a7a','#c4213f']];
 const SKIN=['#ffd9b8','#f0b78a','#c98555','#8f5a38','#5f3a26'],HAIR=['#1d1a22','#4a2c1a','#8a4b1f','#e8c25a','#e4e6ee','#ff5fa2','#4b7bff','#27b38a'],TOP=['#14161f','#f5f6fb','#e23d4e','#2d57ff','#ffb81f','#1f9d6b','#7a4bff','#ff7b3d'];
@@ -45,4 +46,4 @@ export function avatar(size,seed){
  const gl=g.createLinearGradient(40,0,120,200);gl.addColorStop(0,'rgba(255,255,255,.3)');gl.addColorStop(.42,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(10,14,50,.14)');g.fillStyle=gl;g.fillRect(0,0,200,200);
  return el}
 const memo=new Map();
-export const pfpUrl=(seed,size=128)=>{const k=seed+size;if(!memo.has(k)){if(memo.size>300)memo.clear();memo.set(k,avatar(size,seed).toDataURL())}return memo.get(k)};
+export const pfpUrl=(seed,size=128)=>{const k=seed+size;if(!memo.has(k)){if(memo.size>300)memo.clear();memo.set(k,(/^(id:|project)/.test(seed)?avatar:coinLogo)(size,seed).toDataURL())}return memo.get(k)};

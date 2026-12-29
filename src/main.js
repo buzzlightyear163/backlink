@@ -1,5 +1,5 @@
 import * as T from 'three';
-import{avatar,pfpUrl}from'./pfp.js';
+import{avatar,pfpUrl}from'./pfp.js';import{coinLogo,metalOf}from'./coin.js';
 const CONFIG={ticker:'XBACK',ca:'',x:''}; // fill in ca and x at launch
 const $=i=>document.getElementById(i),short=a=>a.slice(0,4)+'…'+a.slice(-4),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const M='9yLrHRJj3UTztorG2FEPHsTQWH75erXkPAJZrrWLpump',Y='3VoWcdBsK8iymPXQ8W9ooTVaPbdKUBqcvtbtYMnapump';
@@ -68,7 +68,7 @@ function scene(){
  const prof=[[1.045,-.1],[1.03,-.02],[1,.06],[.988,.11],[.96,.135],[.93,.135],[.91,.12],[.9,.085],[0,.085]].map(p=>new T.Vector2(...p));
  const cg=new T.LatheGeometry(prof,72).rotateX(Math.PI/2);cg.computeVertexNormals();{const n=cg.attributes.normal,p=new T.Vector3();for(let i=0;i<n.count;i++){p.fromBufferAttribute(n,i);p.z=Math.max(p.z,.3);p.normalize();n.setXYZ(i,p.x,p.y,p.z)}}const fg=new T.CircleGeometry(.895,56).translate(0,0,.0875);
  const mat=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.28,clearcoat:1,clearcoatRoughness:.07,envMap:env,envMapIntensity:.95,...o});
- const white=mat('#ffffff'),blue=mat('#0a00f0',{roughness:.22,envMapIntensity:.42}),ink=mat('#0b0d14',{roughness:.3,envMapIntensity:.5}),thread=new T.MeshStandardMaterial({color:'#8d9abc',roughness:.6,envMap:env}),dark=new T.MeshStandardMaterial({color:'#0b0d14',roughness:.5,envMap:env,envMapIntensity:.4});
+ const rims={gold:mat('#f0a818',{metalness:.45}),silver:mat('#cdd6e8',{metalness:.45}),copper:mat('#d2743a',{metalness:.45}),dark:mat('#2b3247')},white=mat('#ffffff'),blue=mat('#0a00f0',{roughness:.22,envMapIntensity:.42}),ink=mat('#0b0d14',{roughness:.3,envMapIntensity:.5}),thread=new T.MeshStandardMaterial({color:'#8d9abc',roughness:.6,envMap:env}),dark=new T.MeshStandardMaterial({color:'#0b0d14',roughness:.5,envMap:env,envMapIntensity:.4});
  const texs=[];function face(draw,size=192){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';draw(g,size);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;texs.push(t);return new T.Mesh(fg,new T.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}))}
  const txt=(g,s,x,y,px,w=600,max=1e4)=>{do{g.font=`${w} ${px}px Host,sans-serif`;px-=2}while(g.measureText(s).width>max);g.fillText(s,x,y)};
  const cyl=new T.CylinderGeometry(1,1,1,8).translate(0,.5,0),UP=new T.Vector3(0,1,0),v=new T.Vector3(),q=new T.Vector3();
@@ -80,10 +80,10 @@ function scene(){
   const add=(g,m,p=root)=>{const o=new T.Mesh(g,m);o.castShadow=true;p.add(o);return o};
   S.ids.forEach(d=>{const g=new T.Group();g.position.set(...d.p,.35);const b=add(cg,d.ghost?white:ink,g);const f=face((c,s)=>{c.beginPath();c.arc(s/2,s/2,s/2,0,7);c.clip();c.drawImage(avatar(s,'id:'+(d.pic||d.t)),0,-s*.13);c.fillStyle=d.ghost?'#fff':'#0b0d14';c.fillRect(0,s*.61,s,s*.4);c.fillStyle=d.ghost?'#0b0d14':'#fff';txt(c,d.t,s/2,s*.71,s*.135,600,s*.8);c.fillStyle=d.ghost?'#565c6b':'#aeb8d4';txt(c,d.u,s/2,s*.83,s*.085,400,s*.56)},768);g.add(f);root.add(g);w.ids.push({d,g})});
   const rings=[[2.15,12],[3.1,16],[4.05,19]];let k=0;
-  S.coins.forEach((c,j)=>{const g=new T.Group(),b=add(cg,white,g);
-   const f=face((x,s)=>x.drawImage(avatar(s,c.pic),0,0),c.r>.5?512:256);g.add(f);root.add(g);
+  S.coins.forEach((c,j)=>{const rim=rims[metalOf(c.pic)],g=new T.Group(),b=add(cg,rim,g);
+   const f=face((x,s)=>x.drawImage(coinLogo(s,c.pic),0,0),c.r>.5?512:256);g.add(f);root.add(g);
    let bd=null;if(c.main){bd=new T.Group();bd.position.set(.72,-.7,.2);bd.scale.setScalar(.36);add(cg,blue,bd);bd.add(face((x,s)=>{x.fillStyle='#0a00f0';x.fillRect(0,0,s,s);x.strokeStyle=x.fillStyle='#fff';x.lineWidth=s*.13;x.beginPath();x.moveTo(s*.8,s*.5);x.lineTo(s*.42,s*.5);x.stroke();x.beginPath();x.moveTo(s*.5,s*.24);x.lineTo(s*.17,s*.5);x.lineTo(s*.5,s*.76);x.fill()},256));g.add(bd)}
-   const o={c,g,b,f,bd,lift:0,ph:j*2.4,th:add(cyl,thread),lead:add(cyl,dark)};o.lead.visible=false;g.userData.a=c.a;
+   const o={c,g,b,f,bd,rim,lift:0,ph:j*2.4,th:add(cyl,thread),lead:add(cyl,dark)};o.lead.visible=false;g.userData.a=c.a;
    if(c.rad&&!S.ex){o.rad=c.rad;o.ang=c.ang;o.t=.25+j*.05}else if(!c.p){let m=k++,r=0;while(m>=rings[r][1])m-=rings[r++][1];o.rad=rings[r][0]+Math.sin(j*7.3)*.13;o.ang=Math.PI/4+.44+(m+.5)/rings[r][1]*(Math.PI*2-.88)+Math.sin(j*3.1)*.03;o.dir=.017/(r*.5+1);o.t=.25+(47-j)*.042}else o.t=c.main?.1:.3+Math.min(j*.3,1.6);
    w.coins.push(o)});
   // signals running from the coins to the profile
@@ -106,7 +106,7 @@ function scene(){
   for(const o of w.coins){const on=o.c.a===sel,want=hover===o?1:on&&!o.c.main?(o.c.r>.5?.3:.8):0;o.lift+=(want-o.lift)*(still?1:.13);const[x,y,z,s]=P(o,t);o.g.position.set(x,y,z);const r=o.c.r*(1+o.lift*.34)*Math.max(.001,s);
    const pop=o.c.main&&!still?Math.sin(Math.min(1,Math.max(0,(t-w.linkAt-.8)/.5))*Math.PI)*.13:0;o.g.scale.setScalar(r*(1+pop));
    const sp=o.c.main&&!still?ease((t-w.linkAt-.7)/.8)*Math.PI*2:0;o.g.rotation.set(-y*.045+(still?0:Math.sin(t*.7+o.ph)*.1),x*.05+(still?0:Math.cos(t*.6+o.ph)*.12)+(1-s)*3+sp,0);
-   if(o.c.main){const lit=g>.86;o.b.material=lit?blue:white;o.bd.visible=lit}else o.b.material=white;
+   if(o.c.main){const lit=g>.86;o.b.material=lit?blue:o.rim;o.bd.visible=lit}
    const I=w.ids[o.c.id].g.position;v.set(x-I.x,y-I.y,0).normalize();const ir=w.S.ids[o.c.id].r*.96;const a=new T.Vector3(I.x+v.x*ir,I.y+v.y*ir,-.1),b=new T.Vector3(x,y,Math.min(z-.05,o.lift>.05?9:-.12));o.A=a;o.B=b;const hot=(on||hover===o)&&!o.c.main;
    o.th.visible=s>.2;o.th.material=hot?dark:thread;span(o.th,b,a,hot?.026:.011)}
   for(const b of w.beads){const p=still?.55:(b.p=(b.p+dt*b.s*(busy?5:b.o.c.a===sel?1.8:1))%1);b.m.visible=t>b.o.t+1;b.m.position.lerpVectors(b.o.B,b.o.A,ease(p)*.98);b.m.scale.setScalar((b.o.c.a===sel&&!b.o.c.main?1.7:1)*Math.min(1,(1-p)*7,p*7))}
@@ -131,12 +131,12 @@ let run=0;
 async function check(ca){ca=ca.trim();if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)){msg(ca?'That is not a full Solana address.':'Paste a contract address first.');return}
  const id=++run,b=$('go');$('ca').value=ca;b.disabled=true;b.textContent='Checking';api.busy(1);msg(`Reading the links for ${short(ca)} and the project’s website.`);
  try{const q=await fetch('/api/check?ca='+ca),r=await q.json().catch(()=>({error:'The check did not answer. Try again.'}));if(id!==run)return;if(!q.ok)throw new Error(r.error||'The check failed. Try again.');
-  url(ca);show(toSet(r),ca);msg(`${r.partial?'A data source was busy, so some coins may be missing. ':''}Profile pictures are made up. Checked ${new Date(r.checkedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`,['Copy link to this result',async e=>{try{await navigator.clipboard.writeText(location.href);e.textContent='Link copied'}catch{e.textContent=location.href}}]);
+  url(ca);show(toSet(r),ca);msg(`${r.partial?'A data source was busy, so some coins may be missing. ':''}Pictures are made up. Checked ${new Date(r.checkedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`,['Copy link to this result',async e=>{try{await navigator.clipboard.writeText(location.href);e.textContent='Link copied'}catch{e.textContent=location.href}}]);
   if(innerWidth<=900)$('dock').scrollIntoView({block:'end',behavior:still?'auto':'smooth'})}
  catch(e){if(id===run)msg(e instanceof TypeError?'No connection. Try again.':e.message)}
  finally{if(id===run){api.busy(0);b.disabled=false;b.textContent='Check'}}}
 const tabs=()=>{if(innerWidth<=900)$('tabs').style.setProperty('--tabs',$('stage').offsetTop-30+'px')};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){run++;api.busy(0);$('go').disabled=false;$('go').textContent='Check';const i=+b.dataset.i;url();msg('Example from 28 Dec 2026. Profile pictures are made up.');show(examples[i]);$('tabs').children[i].focus()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){run++;api.busy(0);$('go').disabled=false;$('go').textContent='Check';const i=+b.dataset.i;url();msg('Example from 28 Dec 2026. Pictures are made up.');show(examples[i]);$('tabs').children[i].focus()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.a)};
 $('dock').onclick=e=>{const b=e.target.closest('[data-check]');if(b)check(b.dataset.check)};
 $('replay').onclick=()=>api.load();
@@ -145,7 +145,7 @@ $('up').onclick=()=>{$('ca').focus({preventScroll:true});scrollTo({top:0,behavio
 if(CONFIG.ca){$('own').hidden=false;$('ownca').textContent=CONFIG.ca;$('copyca').onclick=async()=>{try{await navigator.clipboard.writeText(CONFIG.ca);$('copyca').textContent='Copied'}catch{}}}
 if(CONFIG.x){$('xl').hidden=false;$('xl').href='https://x.com/'+CONFIG.x}
 for(const e of document.querySelectorAll('image[data-s]'))e.setAttribute('href',pfpUrl(e.dataset.s,256));
-lists();dock();tabs();new ResizeObserver(tabs).observe($('copy'));msg('Example from 28 Dec 2026. Profile pictures are made up.');
+lists();dock();tabs();new ResizeObserver(tabs).observe($('copy'));msg('Example from 28 Dec 2026. Pictures are made up.');
 const q0=new URLSearchParams(location.search).get('ca');
 // flat map for browsers without WebGL
 function flat(){
