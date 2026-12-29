@@ -6,39 +6,41 @@ Domän: xback.fun (förslag)
 Plats: Both ends of the link
 Banner: brand/banner.png, profilbild: brand/pfp.png, launch-bild: brand/launch.png
 
-## Bio, Manifest (141 tecken)
+## Bio, Manifest (148 tecken)
 
 ```text
-Anyone can put your X on their coin. We check if your project points back. Paste a CA: see every copy we find, and the one the website names.
+Vamps launch coins with your X before you do. Paste a CA: BACKLINK shows the copies it finds, and checks which coin the project's own website names.
 ```
 
-## Bio, Överblick (147 tecken)
+## Bio, Överblick (142 tecken)
 
 ```text
-Checks if a coin's own project links back to it.
+Is it the real coin or a vamp using their X?
 · Paste any Solana CA
-· See coins sharing its X, site or picture
-· See which one the website names
+· See other coins on the same X
+· See which one the project's website names
 ```
 
-## Launch (725 tecken)
+## Launch (706 tecken)
 
 ```text
-Your X account can be on a coin you've never heard of. Nobody has to ask you.
+You show your project on X. Before you launch, someone else launches a coin with your account on it.
 
-BACKLINK checks the other direction. Paste a CA and it opens the project's website to see if that exact address is there.
+It's called a vamp. The page shows the real X, so people buy it.
 
-Check any coin: [länk]
+BACKLINK checks the project's own website for that CA.
 
-You get a map. The X account sits in the middle, with the coins we find pointing at it around the edge. One thick blue line goes back out, to the coin the project names itself.
+Check a coin: [länk]
 
-→ Same X, same website or same picture: the copies we find land on one map
-→ Website names a different CA: you see which one
-→ Nothing published: it says no link back found
+If you build in public, you're the easy target. Your X is out there long before your coin is, and a bot only needs the link.
 
-Every result has its own link, so you can drop it in the chat before someone buys the wrong one.
+→ Buying? Paste the CA. See the other coins we find on the same X, and which one the project names
+→ Building? Write "No coin yet" on your website. Anyone who checks a copy gets told
+→ Launching? Put your full CA there, and yours is the coin that links back
 
-$XBACK. Can your X link back?
+Anyone can link your X. Only you can link back.
+
+$XBACK
 ```
 
 ## Svar 1: CA (101 tecken)
@@ -76,14 +78,14 @@ That's why the map draws the two directions differently:
 Try it with a coin you hold: [länk]
 ```
 
-## Efter launch 3 (410 tecken)
+## Efter launch 3 (351 tecken)
 
 ```text
 [X] holders.
 
 On a coin page, the X link is filled in by whoever launched it. Most people read it as a signature. It's closer to a name tag anyone can write.
 
-If you run a project, you can settle it in a minute: put your full CA on your website and link your X from the same page. From then on, every copy is a one-way line and yours is the one that comes back.
+So when a project you follow suddenly has a coin, look at the direction. Does the project point at the coin, or does only the coin point at the project?
 
-BACKLINK is the page that shows the difference.
+That's the one question BACKLINK asks.
 ```
