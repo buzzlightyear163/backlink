@@ -22,9 +22,10 @@ function liveText(c){const r=S.res,me=c.a===r.ca,h=c.c.host,X=c.c.x,W=r.site&&r.
   case'siteonly':t='The website names it, but not the X';p=`${W} publishes this address, but does not link to ${X}. Anyone can build a site that names its own coin.`;w='Same address';break;
   case'disputed':t='More than one site claims this X';p=`${W} names this address, but an older coin from ${r.rivals[0]} links to ${X} too.`;w='Same address';break;
   case'other':t='The website names another coin';p=`${W} publishes ${r.others.map(short).join(' and ')}, not this address.`;w=short(r.others[0]);break;
-  case'nosite':t='No link back found';p=X?`It links to ${X}, but gives no project website that could confirm it.`:'It gives no X account or project website, so there is nothing to confirm it.';w='None given';break;
+  case'notyet':t='The project says it has no coin yet';p=`${W} says “No coin yet”, so going by its own website this coin is not theirs.`;w='No coin yet';break;
+  case'nosite':t='No link back found';p=X?`It links to ${X}, but gives no project website that could confirm it. Vamps often look like this.`:'It gives no X account or project website, so there is nothing to confirm it.';w='None given';break;
   case'down':t='The website did not answer';p=`${W} could not be read, so this coin is unconfirmed for now.`;w='Could not be read';break;
-  default:t='No link back found';p=`${W} was read, but this address was not on it.`;w='Address not found'}
+  default:t='No link back found';p=`${W} was read, but this address is not on it. It may be a vamp, or the project has not added its CA.`;w='Address not found'}
  else if(c.c.back){k='yes';t='This coin gets a link back';p=`${h||'The project'} publishes this exact address.`;w='Same address'}
  else{const why=c.c.why.map(w=>({x:'X account',site:'website',picture:'picture'})[w]);t='Unconfirmed';p=`Shares the same ${why.join(' and ')||'name'} as ${short(r.ca)}. Check it to read its own links.`;w=h||'None given'}
  return[k,t,p,w,(c.c.approx?'Pool opened ':'')+when(c.c.at)]}

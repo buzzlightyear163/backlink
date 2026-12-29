@@ -91,6 +91,8 @@ async function readSite(link) {
     return { host, ok: true, text };
   } catch (e) { return { host, ok: false, text: '' }; }
 }
+// a project that has not launched can say so on its website
+const NOCOIN = /\bno (?:coin|CA) yet\b/i;
 const has = (text, a) => new RegExp('(?<![1-9A-HJ-NP-Za-km-z])' + a + '(?![1-9A-HJ-NP-Za-km-z])').test(text);
 function named(text) { // addresses the site presents as coins
   const out = new Set();
@@ -148,7 +150,7 @@ async function check(ca) {
   const linksX = site && site.ok && me.x && me.x.h ? new RegExp('(?:x|twitter)\\.com/(?:#!/)?@?' + me.x.h + '(?!\\w)', 'i').test(site.text) : null;
   // only an older coin, confirmed by its own site and linking the profile itself, can dispute this one: a later copy can't
   const rivals = me.x ? [...new Set(fam.filter(c => c.x && c.x.key === me.x.key && c.host && c.host !== me.host && c.back && !c.x.post && (Date.parse(c.at) || 9e15) <= (Date.parse(me.at) || 9e15)).map(c => c.host))] : [];
-  const verdict = me.back ? (rivals.length ? 'disputed' : linksX === false ? 'siteonly' : 'linked') : others.length ? 'other' : !me.host ? 'nosite' : !site.ok ? 'down' : 'none';
+  const verdict = me.back ? (rivals.length ? 'disputed' : linksX === false ? 'siteonly' : 'linked') : others.length ? 'other' : site && site.ok && NOCOIN.test(site.text) ? 'notyet' : !me.host ? 'nosite' : !site.ok ? 'down' : 'none';
 
   fam.sort((a, b) => (Date.parse(a.at) || 9e15) - (Date.parse(b.at) || 9e15));
   const total = fam.length, keep = fam.filter(c => c.a === ca || c.back), rest = fam.filter(c => !keep.includes(c)).slice(0, Math.max(0, 47 - keep.length));
