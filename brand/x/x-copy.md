@@ -51,6 +51,8 @@ This is the only one. Our own website names it too.
 
 ## Efter launch 1 (189 tecken)
 
+Bild: brand/post-1.png
+
 ```text
 CA: [CA]
 
@@ -77,6 +79,8 @@ Try it with a coin you hold: xback.fun
 ```
 
 ## Efter launch 3 (351 tecken)
+
+Bild: brand/post-3.png
 
 ```text
 [X] holders.
