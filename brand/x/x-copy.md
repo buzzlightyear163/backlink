@@ -2,7 +2,7 @@
 
 Visningsnamn: BACKLINK
 Handle: @usexback (förslag)
-Domän: xback.fun (förslag)
+Domän: xback.fun
 Plats: Both ends of the link
 Banner: brand/banner.png, profilbild: brand/pfp.png, launch-bild: brand/launch.png
 
@@ -28,7 +28,7 @@ You show your project on X. Before you launch, someone else launches a fake coin
 
 BACKLINK is the vamp check. Paste a CA and it looks for it on the project's own website.
 
-Not there? Could be a fake: [länk]
+Not there? Could be a fake: xback.fun
 
 If you build in public, you're the easy target. Your X is out there long before your coin is, and a bot only needs the link.
 
@@ -56,7 +56,7 @@ CA: [CA]
 
 Three coins, same name, same logo. Which one is the project's? $XBACK answers that from the project's own website.
 
-[länk]
+xback.fun
 ```
 
 ## Efter launch 2 (590 tecken)
@@ -73,7 +73,7 @@ That's why the map draws the two directions differently:
 → Thin line: what the coin says about itself
 → Thick blue line: what the project's website says about the coin
 
-Try it with a coin you hold: [länk]
+Try it with a coin you hold: xback.fun
 ```
 
 ## Efter launch 3 (351 tecken)
