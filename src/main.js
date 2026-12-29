@@ -147,4 +147,14 @@ if(CONFIG.x){$('xl').hidden=false;$('xl').href='https://x.com/'+CONFIG.x}
 for(const e of document.querySelectorAll('image[data-s]'))e.setAttribute('href',pfpUrl(e.dataset.s,256));
 lists();dock();tabs();new ResizeObserver(tabs).observe($('copy'));msg('Example from 28 Dec 2026. Profile pictures are made up.');
 const q0=new URLSearchParams(location.search).get('ca');
-document.fonts.load('600 40px Host').finally(()=>{try{api=scene()}catch(e){console.warn(e)}api.load();tabs();if(q0)check(q0)});
+// flat map for browsers without WebGL
+function flat(){
+ const el=$('stage'),box=document.createElementNS('http://www.w3.org/2000/svg','svg');box.setAttribute('viewBox','-4.7 -4.6 9.4 9.2');box.setAttribute('class','flat');el.querySelector('canvas')?.remove();el.prepend(box);
+ const lay=()=>{el.style.bottom=innerWidth<=900?'':$('dock').offsetHeight+52+'px'};new ResizeObserver(lay).observe($('dock'));
+ const draw=()=>{let k=0;const at=S.coins.map(c=>{if(c.p)return c.p;let R=c.rad,a=c.ang;if(!R){let n=k++,r=0;const rings=[[2.15,12],[3.1,16],[4.05,19]];while(n>=rings[r][1])n-=rings[r++][1];R=rings[r][0];a=Math.PI/4+.44+(n+.5)/rings[r][1]*(Math.PI*2-.88)}return[Math.cos(a)*R,Math.sin(a)*R]});
+  const disc=(x,y,r,s,f)=>`<circle cx="${x}" cy="${-y}" r="${r}" fill="${f}"/><image href="${pfpUrl(s,256)}" x="${x-r*.9}" y="${-y-r*.9}" width="${r*1.8}" height="${r*1.8}"/>`;let L='',C='',B='';
+  S.coins.forEach((c,i)=>{const[x,y]=at[i],I=S.ids[c.id],[X,Y]=I.p,on=c.a===sel;L+=`<path d="M${x} ${-y}L${X} ${-Y}" stroke="${on?'#0b0d14':'#8d9abc'}" stroke-width="${on?.05:.02}"/>`;C+=`<g data-a="${c.a}" style="cursor:pointer">${disc(x,y,c.r,c.pic,c.main?'#0a00f0':on?'#0b0d14':'#fff')}</g>`;
+   if(c.main){const d=Math.hypot(X-x,Y-y),u=(X-x)/d,v=(Y-y)/d,q=c.r+.12,ex=x+u*(q+.4),ey=y+v*(q+.4);B=`<path d="M${X-u*I.r*.9} ${-(Y-v*I.r*.9)}L${ex} ${-ey}" stroke="#0a00f0" stroke-width=".26" stroke-linecap="round"/><path d="M${x+u*q} ${-(y+v*q)}L${ex-v*.32} ${-(ey+u*.32)}L${ex+v*.32} ${-(ey-u*.32)}z" fill="#0a00f0"/>`}});
+  box.innerHTML=L+S.ids.map(d=>disc(...d.p,d.r,'id:'+(d.pic||d.t),'#0b0d14')+`<rect x="${d.p[0]-1.15}" y="${-d.p[1]+d.r*.62}" width="2.3" height=".44" rx=".22" fill="#0b0d14"/><text x="${d.p[0]}" y="${-d.p[1]+d.r*.62+.3}" text-anchor="middle" font-size=".25" font-weight="600" fill="#fff">${esc(d.t)}</text>`).join('')+C+B};
+ box.onclick=e=>{const g=e.target.closest('[data-a]');if(g)pick(g.dataset.a)};return{load:draw,pick:draw,busy(){}}}
+document.fonts.load('600 40px Host').finally(()=>{try{api=scene()}catch(e){api=flat()}api.load();tabs();if(q0)check(q0)});
