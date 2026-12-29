@@ -146,7 +146,8 @@ async function check(ca) {
     }
   }
   const linksX = site && site.ok && me.x && me.x.h ? new RegExp('(?:x|twitter)\\.com/(?:#!/)?@?' + me.x.h + '(?!\\w)', 'i').test(site.text) : null;
-  const rivals = me.x ? [...new Set(fam.filter(c => c.x && c.x.key === me.x.key && c.host && c.host !== me.host).map(c => c.host))] : [];
+  // only an older coin, confirmed by its own site and linking the profile itself, can dispute this one: a later copy can't
+  const rivals = me.x ? [...new Set(fam.filter(c => c.x && c.x.key === me.x.key && c.host && c.host !== me.host && c.back && !c.x.post && (Date.parse(c.at) || 9e15) <= (Date.parse(me.at) || 9e15)).map(c => c.host))] : [];
   const verdict = me.back ? (rivals.length ? 'disputed' : linksX === false ? 'siteonly' : 'linked') : others.length ? 'other' : !me.host ? 'nosite' : !site.ok ? 'down' : 'none';
 
   fam.sort((a, b) => (Date.parse(a.at) || 9e15) - (Date.parse(b.at) || 9e15));

@@ -20,7 +20,7 @@ function liveText(c){const r=S.res,me=c.a===r.ca,h=c.c.host,X=c.c.x,W=r.site&&r.
  if(me)switch(r.verdict){
   case'linked':k='yes';t='This coin gets a link back';p=r.xChecked?`${W} or ${X} names this exact address.`:`${W} publishes this exact address${r.site&&r.site.linksX?` and links to ${X}`:''}.`;w='Same address';break;
   case'siteonly':t='The website names it, but not the X';p=`${W} publishes this address, but does not link to ${X}. Anyone can build a site that names its own coin.`;w='Same address';break;
-  case'disputed':t='More than one site claims this X';p=`${W} names this address. Coins from ${r.rivals.slice(0,2).join(' and ')} link to ${X} too.`;w='Same address';break;
+  case'disputed':t='More than one site claims this X';p=`${W} names this address, but an older coin from ${r.rivals[0]} links to ${X} too.`;w='Same address';break;
   case'other':t='The website names another coin';p=`${W} publishes ${r.others.map(short).join(' and ')}, not this address.`;w=short(r.others[0]);break;
   case'nosite':t='No link back found';p=X?`It links to ${X}, but gives no project website that could confirm it.`:'It gives no X account or project website, so there is nothing to confirm it.';w='None given';break;
   case'down':t='The website did not answer';p=`${W} could not be read, so this coin is unconfirmed for now.`;w='Could not be read';break;
