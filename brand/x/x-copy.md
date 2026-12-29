@@ -2,7 +2,7 @@
 
 Visningsnamn: BACKLINK
 Handle: @usexback (förslag)
-Domän: xback.fun (förslag)
+Profilbild: X-versionen. Domän: xback.fun (förslag)
 Plats: Both ends of the link
 Banner: brand/banner.png, profilbild: brand/pfp.png, launch-bild: brand/launch.png
 
