@@ -2,41 +2,39 @@
 
 Visningsnamn: BACKLINK
 Handle: @usexback (förslag)
-Profilbild: X-versionen. Domän: xback.fun (förslag)
+Domän: xback.fun (förslag)
 Plats: Both ends of the link
 Banner: brand/banner.png, profilbild: brand/pfp.png, launch-bild: brand/launch.png
 
-## Bio, Manifest (148 tecken)
+## Bio, Manifest (146 tecken)
 
 ```text
-Vamps launch coins with your X before you do. Paste a CA: BACKLINK shows the copies it finds, and checks which coin the project's own website names.
+The vamp check for Solana. Fake coins use real projects' X accounts. Paste a CA and we check if it's on the project's own website, before you buy.
 ```
 
-## Bio, Överblick (142 tecken)
+## Bio, Överblick (139 tecken)
 
 ```text
-Is it the real coin or a vamp using their X?
-· Paste any Solana CA
-· See other coins on the same X
-· See which one the project's website names
+Don't buy the vamp.
+Paste a CA. We look for it on the project's own website.
+· It's there: the project lists it
+· It's not: could be a fake
 ```
 
-## Launch (706 tecken)
+## Launch (709 tecken)
 
 ```text
-You show your project on X. Before you launch, someone else launches a coin with your account on it.
+You show your project on X. Before you launch, someone else launches a fake coin with your account on it. That's a vamp, and people buy it.
 
-It's called a vamp. The page shows the real X, so people buy it.
+BACKLINK is the vamp check. Paste a CA and it looks for it on the project's own website.
 
-BACKLINK checks the project's own website for that CA.
-
-Check a coin: [länk]
+Not there? Could be a fake: [länk]
 
 If you build in public, you're the easy target. Your X is out there long before your coin is, and a bot only needs the link.
 
-→ Buying? Paste the CA. See the other coins we find on the same X, and which one the project names
-→ Building? Write "No coin yet" on your website. Anyone who checks a copy gets told
-→ Launching? Put your full CA there, and yours is the coin that links back
+→ Buying? Paste the CA first. You also see the other coins we find on the same X
+→ Building? Write "No coin yet" on your website. Anyone who checks a fake gets told
+→ Launching? Put your full CA there, and yours is the coin that checks out
 
 Anyone can link your X. Only you can link back.
 
