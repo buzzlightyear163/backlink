@@ -1,6 +1,6 @@
-# BACKLINK ($XBACK): X-kit
+# XBACK: X-kit
 
-Visningsnamn: BACKLINK
+Visningsnamn: XBACK
 Handle: @Usexback
 Domän: xback.fun
 Plats: Both ends of the link
@@ -21,12 +21,12 @@ Paste a CA. We look for it on the project's own website.
 · It's not: could be a fake
 ```
 
-## Launch (709 tecken)
+## Launch (706 tecken)
 
 ```text
 You show your project on X. Before you launch, someone else launches a fake coin with your account on it. That's a vamp, and people buy it.
 
-BACKLINK is the vamp check. Paste a CA and it looks for it on the project's own website.
+XBACK is the vamp check. Paste a CA and it looks for it on the project's own website.
 
 Not there? Could be a fake: xback.fun
 
@@ -61,10 +61,10 @@ Three coins, same name, same logo. Which one is the project's? $XBACK answers th
 xback.fun
 ```
 
-## Efter launch 2 (590 tecken)
+## Efter launch 2 (587 tecken)
 
 ```text
-We pasted BONK's address into BACKLINK.
+We pasted BONK's address into XBACK.
 
 bonkcoin.com names it, so the blue line goes straight back. But two coins called BONKmas showed up on the same map. They launched 13 seconds apart on Christmas Day, and both use a post from BONK's X account as their X link.
 
@@ -78,7 +78,7 @@ That's why the map draws the two directions differently:
 Try it with a coin you hold: xback.fun
 ```
 
-## Efter launch 3 (351 tecken)
+## Efter launch 3 (348 tecken)
 
 Bild: brand/post-3.png
 
@@ -89,5 +89,5 @@ On a coin page, the X link is filled in by whoever launched it. Most people read
 
 So when a project you follow suddenly has a coin, look at the direction. Does the project point at the coin, or does only the coin point at the project?
 
-That's the one question BACKLINK asks.
+That's the one question XBACK asks.
 ```

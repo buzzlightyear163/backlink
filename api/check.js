@@ -55,7 +55,7 @@ function safeUrl(s) {
 function get(u, max, until) {
   return new Promise((ok, bad) => {
     const left = Math.min(6000, until - Date.now()); if (left < 200) return bad(new Error('timeout'));
-    const req = (u.protocol === 'https:' ? https : http).get(u, { lookup, headers: { 'user-agent': 'Mozilla/5.0 (compatible; BACKLINK/1.0)', accept: 'text/html,*/*', 'accept-encoding': 'gzip, br, deflate' } }, res => {
+    const req = (u.protocol === 'https:' ? https : http).get(u, { lookup, headers: { 'user-agent': 'Mozilla/5.0 (compatible; XBACK/1.0)', accept: 'text/html,*/*', 'accept-encoding': 'gzip, br, deflate' } }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.destroy(); return ok({ to: res.headers.location }); }
       if (res.statusCode !== 200) { res.destroy(); return bad(new Error('status ' + res.statusCode)); }
       const enc = res.headers['content-encoding'];

@@ -1,4 +1,4 @@
-# BACKLINK
+# XBACK
 
 Paste a Solana CA. See which coins share an X or website, and which one the project names itself.
 
